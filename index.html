@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f2a44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="바프16주">
+<meta name="mobile-web-app-capable" content="yes">
+<title>바디프로필 16주 트래커</title>
+<style>
+:root{
+  --navy:#1f2a44; --blue:#3b6ef0; --blue2:#5b8def; --bg:#0f1420; --card:#1a2135;
+  --card2:#222b42; --line:#2c3550; --txt:#e8ecf5; --sub:#93a0bd; --ok:#34d399;
+  --warn:#fbbf24; --pink:#f472b6; --shadow:0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:var(--bg);color:var(--txt);padding-bottom:76px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 0}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#131a2b,#0f1420);
+  padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.htitle{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.hsub{font-size:12px;color:var(--sub);margin-top:2px}
+.dday{display:flex;gap:8px;margin-top:10px}
+.pill{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.pill .n{font-size:20px;font-weight:800;color:var(--blue2)}
+.pill .l{font-size:10px;color:var(--sub);margin-top:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.card h2{font-size:14px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.card .desc{font-size:12px;color:var(--sub);margin-bottom:12px}
+.sectlbl{font-size:12px;color:var(--sub);font-weight:700;margin:16px 4px 8px;text-transform:none}
+/* checklist */
+.check{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:13px 14px;margin-bottom:9px;cursor:pointer;transition:.15s;user-select:none}
+.check.on{background:linear-gradient(90deg,rgba(52,211,153,.18),rgba(52,211,153,.06));border-color:rgba(52,211,153,.55)}
+.box{width:26px;height:26px;border-radius:9px;border:2px solid var(--sub);flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;transition:.15s}
+.check.on .box{background:var(--ok);border-color:var(--ok);color:#06301f}
+.check .t{font-size:14px;font-weight:600;flex:1}
+.check .e{font-size:18px}
+/* inputs */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:600}
+.field input,.field textarea,.field select{width:100%;background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;padding:12px 13px;color:var(--txt);font-size:16px;font-family:inherit}
+.field textarea{min-height:56px;resize:vertical}
+.row2{display:flex;gap:10px}.row2>*{flex:1}
+.btn{width:100%;background:var(--blue);color:#fff;border:none;border-radius:14px;padding:15px;
+  font-size:15px;font-weight:800;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btn.ok{background:var(--ok);color:#06301f}
+.btn.sm{padding:11px;font-size:13px}
+.saved{text-align:center;color:var(--ok);font-size:13px;font-weight:700;margin-top:10px;height:16px;transition:.2s;opacity:0}
+.saved.show{opacity:1}
+/* progress ring */
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{flex:none}
+.ring .rt{font-size:13px;color:var(--sub)}
+.ring .rn{font-size:22px;font-weight:800}
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:12px 8px;text-align:center}
+.stat .v{font-size:19px;font-weight:800}
+.stat .v.down{color:var(--ok)}
+.stat .l{font-size:10px;color:var(--sub);margin-top:2px}
+/* plan */
+.wk{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px}
+.wk.cur{border-color:var(--blue);background:linear-gradient(90deg,rgba(59,110,240,.16),rgba(59,110,240,.04))}
+.wk .top{display:flex;justify-content:space-between;align-items:center}
+.wk .wn{font-size:14px;font-weight:800}
+.wk .ph{font-size:11px;color:#fff;background:var(--blue);padding:3px 9px;border-radius:20px;font-weight:700}
+.wk .ph.p2{background:#059669}.wk .ph.p3{background:#7c3aed}.wk .ph.p4{background:#db2777}
+.wk .sp{font-size:12px;color:var(--sub);margin-top:6px}
+.wk .fo{font-size:12px;margin-top:4px;color:var(--txt)}
+.wk .tg{font-size:11px;color:var(--blue2);margin-top:6px;font-weight:700}
+/* log table */
+.logrow{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.logrow .d{color:var(--sub);font-size:12px;width:56px}
+.logrow .w{font-weight:800}
+.logrow .chips{display:flex;gap:3px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dot.on{background:var(--ok)}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:#141b2c;border-top:1px solid var(--line);
+  display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;color:var(--sub);padding:9px 0 8px;font-size:10px;
+  font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .ic{font-size:20px}
+nav button.on{color:var(--blue2)}
+.hide{display:none}
+canvas{max-width:100%;border-radius:14px;border:1px solid var(--line)}
+.note{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.6}
+.copybox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;
+  font-size:13px;white-space:pre-wrap;color:var(--txt);margin-bottom:10px;line-height:1.7}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--sub);
+  border-radius:11px;padding:9px;font-size:12px;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+svg.chart{width:100%;height:auto;background:var(--card2);border-radius:14px;border:1px solid var(--line)}
+.mini{font-size:11px;color:var(--sub);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="htitle">💪 바디프로필 16주 트래커</div>
+  <div class="hsub" id="phaseLine">1주차 · 적응기</div>
+  <div class="dday">
+    <div class="pill"><div class="n" id="ddayN">–</div><div class="l">촬영 D-day</div></div>
+    <div class="pill"><div class="n" id="weekN">1</div><div class="l">현재 주차</div></div>
+    <div class="pill"><div class="n" id="lossN">0.0</div><div class="l">시작대비 kg</div></div>
+  </div>
+</header>
+
+<div class="wrap">
+<div id="installBanner" style="display:none;align-items:center;gap:10px;background:#1a2135;border:1px solid #3b6ef0;border-radius:14px;padding:11px 14px;margin-top:14px">
+  <span style="flex:1;font-size:13px;font-weight:600">📲 홈 화면에 앱으로 설치하기</span>
+  <button onclick="doInstall()" style="background:#3b6ef0;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:800">설치</button>
+  <button onclick="document.getElementById('installBanner').style.display='none'" style="background:none;border:none;color:#93a0bd;font-size:18px;line-height:1">×</button>
+</div>
+<div id="iosHint" style="display:none;background:#1a2135;border:1px solid #2c3550;border-radius:14px;padding:11px 14px;margin-top:14px;font-size:12.5px;color:#cdd6ea">📲 <b>설치:</b> 하단 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요</div>
+
+<!-- ================= 오늘 ================= -->
+<section id="tab-today">
+  <div class="card">
+    <h2>📅 <span id="todayDate"></span> 오늘의 체크</h2>
+    <div class="desc">항목을 눌러 체크하세요. 매일 기록이 쌓입니다.</div>
+    <div id="checklist"></div>
+
+    <div class="ring" style="margin-top:6px">
+      <svg width="58" height="58" viewBox="0 0 58 58">
+        <circle cx="29" cy="29" r="24" fill="none" stroke="#2c3550" stroke-width="7"/>
+        <circle id="ringC" cx="29" cy="29" r="24" fill="none" stroke="#34d399" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"
+          transform="rotate(-90 29 29)" style="transition:.4s"/>
+      </svg>
+      <div><div class="rt">오늘 달성률</div><div class="rn" id="ringPct">0%</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚖️ 오늘 측정 기록</h2>
+    <div class="row2">
+      <div class="field"><label>체중 (kg)</label><input id="inW" type="number" step="0.1" inputmode="decimal" placeholder="예: 64.2"></div>
+      <div class="field"><label>체지방률 (%)</label><input id="inBF" type="number" step="0.1" inputmode="decimal" placeholder="예: 33.0"></div>
+    </div>
+    <div class="field"><label>걸음 수</label><input id="inSteps" type="number" inputmode="numeric" placeholder="예: 12000"></div>
+    <div class="field"><label>오늘 메모 (컨디션·운동·식단)</label><textarea id="inMemo" placeholder="예: 하체 데이, 스쿼트 25kg, 컨디션 좋음"></textarea></div>
+    <button class="btn ok" onclick="saveToday()">오늘 기록 저장</button>
+    <div class="saved" id="savedMsg">✓ 저장되었습니다</div>
+  </div>
+</section>
+
+<!-- ================= 플랜 ================= -->
+<section id="tab-plan" class="hide">
+  <div class="card">
+    <h2>🗺️ 16주 로드맵</h2>
+    <div class="desc">현재 주차가 파란색으로 표시됩니다. 목표: 65kg / 33.7% → 56kg / 21%</div>
+    <div id="planList"></div>
+  </div>
+  <div class="card">
+    <h2>🍱 하루 가이드</h2>
+    <div class="note" style="font-size:12.5px;color:var(--txt)">
+      • 섭취 <b>1,450~1,550kcal</b> (기초대사량 1,301 보호 + 500 적자)<br>
+      • 단백질 <b>하루 110~120g</b> — 매 끼 30~40g씩 나눠서<br>
+      • 탄수는 운동 전후 위주, 저녁은 채소+단백질 위주<br>
+      • 감량 속도 주 0.5~0.7kg (주 0.8kg↑ 빠지면 섭취 소폭↑)<br>
+      • 단백질원 돌려먹기: 흰살생선·계란·두부·새우·그릭요거트
+    </div>
+  </div>
+</section>
+
+<!-- ================= 기록 ================= -->
+<section id="tab-log" class="hide">
+  <div class="card">
+    <h2>📈 변화 추이</h2>
+    <div class="tabs">
+      <button id="ct-w" class="on" onclick="drawChart('w')">체중</button>
+      <button id="ct-bf" onclick="drawChart('bf')">체지방률</button>
+    </div>
+    <div id="chartBox"></div>
+    <div class="mini" id="chartMini">아직 기록이 없어요. 오늘 탭에서 체중을 저장해보세요.</div>
+  </div>
+  <div class="card">
+    <h2>🎯 요약</h2>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sW">–</div><div class="l">현재 체중</div></div>
+      <div class="stat"><div class="v down" id="sWd">–</div><div class="l">시작대비</div></div>
+      <div class="stat"><div class="v" id="sBF">–</div><div class="l">체지방률</div></div>
+    </div>
+    <div class="stats" style="margin-top:9px">
+      <div class="stat"><div class="v" id="sDays">0</div><div class="l">기록 일수</div></div>
+      <div class="stat"><div class="v" id="sStreak">0</div><div class="l">연속 기록</div></div>
+      <div class="stat"><div class="v" id="sTgt">56.0</div><div class="l">목표 체중</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🗒️ 최근 기록</h2>
+    <div id="logList"><div class="note">아직 기록이 없습니다.</div></div>
+  </div>
+  <div class="card">
+    <h2>💾 백업</h2>
+    <div class="desc">폰을 바꾸거나 브라우저 정리 시 기록이 사라질 수 있어요. 가끔 내보내기로 백업하세요.</div>
+    <div class="row2">
+      <button class="btn ghost sm" onclick="exportData()">내보내기(백업)</button>
+      <button class="btn ghost sm" onclick="document.getElementById('imp').click()">불러오기</button>
+    </div>
+    <input id="imp" type="file" accept=".json" class="hide" onchange="importData(event)">
+  </div>
+</section>
+
+<!-- ================= 공유 ================= -->
+<section id="tab-share" class="hide">
+  <div class="card">
+    <h2>📸 인증 카드 만들기</h2>
+    <div class="desc">인스타·스레드용 이미지. 저장 후 바로 업로드하세요.</div>
+    <canvas id="shareCanvas" width="1080" height="1350" style="width:100%"></canvas>
+    <div class="row2" style="margin-top:12px">
+      <button class="btn sm" onclick="downloadCard()">이미지 저장</button>
+      <button class="btn ghost sm" onclick="renderCard()">새로고침</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>✍️ 캡션 & 글</h2>
+    <div class="tabs">
+      <button id="cp-insta" class="on" onclick="makeCaption('insta')">인스타/스레드</button>
+      <button id="cp-blog" onclick="makeCaption('blog')">블로그</button>
+    </div>
+    <div class="copybox" id="capText">–</div>
+    <button class="btn ok" onclick="copyCap()">복사하기</button>
+    <div class="saved" id="copyMsg">✓ 복사됨</div>
+  </div>
+</section>
+
+</div>
+
+<nav>
+  <button id="n-today" class="on" onclick="go('today')"><span class="ic">📅</span>오늘</button>
+  <button id="n-plan" onclick="go('plan')"><span class="ic">🗺️</span>플랜</button>
+  <button id="n-log" onclick="go('log')"><span class="ic">📈</span>기록</button>
+  <button id="n-share" onclick="go('share')"><span class="ic">📸</span>공유</button>
+</nav>
+
+<script>
+/* ---------- 기본 데이터 ---------- */
+var START_W=65.0, START_BF=33.7, TGT_W=56.0, TGT_BF=21.0, TOTAL_WEEKS=16;
+var PLAN=[
+ {w:1,ph:'적응기',c:1,sp:'전신 · 주3회 (머신)',fo:'레그프레스·체스트프레스·랫풀다운·숄더프레스·힙어브덕션·플랭크',tw:64.2,tbf:33},
+ {w:2,ph:'적응기',c:1,sp:'전신 · 주3회',fo:'동일 루틴, 마지막 2~3회 힘든 중량',tw:63.6,tbf:32},
+ {w:3,ph:'적응기',c:1,sp:'전신 · 주3회',fo:'중량 소폭↑, 동작 익숙해지기',tw:63.0,tbf:32},
+ {w:4,ph:'적응기',c:1,sp:'전신 · 주3회',fo:'헬스장 방문 습관화',tw:62.5,tbf:31},
+ {w:5,ph:'강도상승기',c:2,sp:'2분할 상/하 · 주4회',fo:'하체·힙: 스쿼트·루마니안데드·힙쓰러스트·레그프레스',tw:62.0,tbf:30},
+ {w:6,ph:'강도상승기',c:2,sp:'2분할 · 주4회',fo:'상체: 덤벨벤치·덤벨로우·숄더프레스·사이드레터럴',tw:61.5,tbf:30},
+ {w:7,ph:'강도상승기',c:2,sp:'2분할 · 주4회',fo:'스쿼트·데드 자세 점검(PT 권장)',tw:61.0,tbf:29},
+ {w:8,ph:'강도상승기',c:2,sp:'2분할 · 주4회',fo:'완수 중량 +2~5kg',tw:60.5,tbf:28},
+ {w:9,ph:'강도상승기',c:2,sp:'2분할 · 주4회',fo:'힙·하체 볼륨↑ (비키니 라인 핵심)',tw:60.0,tbf:27},
+ {w:10,ph:'완성기',c:3,sp:'3분할 · 주5회',fo:'하체·힙 주2회 + 슈퍼세트',tw:59.4,tbf:27},
+ {w:11,ph:'완성기',c:3,sp:'3분할 · 주5회',fo:'등·어깨: 바벨로우·랫풀다운·숄더프레스',tw:58.9,tbf:26},
+ {w:12,ph:'완성기',c:3,sp:'3분할 · 주5회',fo:'코어·가슴: 케이블크런치·행잉레그레이즈·플랭크',tw:58.4,tbf:25},
+ {w:13,ph:'완성기',c:3,sp:'3분할 · 주5회',fo:'드롭세트 세트당 1회',tw:57.8,tbf:24},
+ {w:14,ph:'완성기',c:3,sp:'3분할 · 주5회',fo:'복근 라인 보이기 시작',tw:57.2,tbf:23},
+ {w:15,ph:'마무리',c:4,sp:'볼륨 유지 · 신기록 금지',fo:'태닝 시작(2~3주 전부터)·왁싱 예약·포즈 연습',tw:56.6,tbf:22},
+ {w:16,ph:'피크위크',c:4,sp:'가벼운 펌핑 + 촬영',fo:'탄수 컷→로딩·수분 조절·당일 펌핑',tw:56.0,tbf:21}
+];
+var CHECKS=[
+ {k:'workout',e:'🏋️',t:'웨이트 운동'},
+ {k:'cardio',e:'🚶',t:'유산소 / 걸음(1.2만+)'},
+ {k:'diet',e:'🥗',t:'식단 준수'},
+ {k:'protein',e:'🍗',t:'단백질 110g+'},
+ {k:'water',e:'💧',t:'물 2L'},
+ {k:'sleep',e:'😴',t:'수면 7시간+'}
+];
+
+/* ---------- 저장소 ---------- */
+var LS_LOGS='bp16_logs', LS_START='bp16_start';
+function loadLogs(){try{return JSON.parse(localStorage.getItem(LS_LOGS))||{}}catch(e){return {}}}
+function saveLogs(o){try{localStorage.setItem(LS_LOGS,JSON.stringify(o))}catch(e){alert('저장 실패: 브라우저 저장공간을 확인하세요.')}}
+function getStart(){var s=localStorage.getItem(LS_START);if(!s){s=todayStr();localStorage.setItem(LS_START,s)}return s}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtKr(s){var p=s.split('-');return p[1]+'월 '+p[2]+'일'}
+
+var logs=loadLogs(), startDate=getStart(), today=todayStr(), curCheck={};
+
+/* ---------- 주차/디데이 계산 ---------- */
+function daysBetween(a,b){return Math.floor((new Date(b)-new Date(a))/86400000)}
+function curWeek(){var d=daysBetween(startDate,today);var w=Math.floor(d/7)+1;return Math.max(1,Math.min(TOTAL_WEEKS,w))}
+function shootDate(){var s=new Date(startDate);s.setDate(s.getDate()+TOTAL_WEEKS*7);return s}
+function ddays(){return Math.max(0,daysBetween(today,todayStr(shootDate())))}
+
+/* ---------- 최신값 ---------- */
+function latest(field){var ks=Object.keys(logs).sort();for(var i=ks.length-1;i>=0;i--){var v=logs[ks[i]][field];if(v!==undefined&&v!==''&&v!==null)return {v:parseFloat(v),d:ks[i]}}return null}
+
+/* ---------- 렌더: 헤더 ---------- */
+function renderHeader(){
+  var w=curWeek(), p=PLAN[w-1];
+  document.getElementById('phaseLine').textContent=w+'주차 · '+p.ph;
+  document.getElementById('ddayN').textContent='D-'+ddays();
+  document.getElementById('weekN').textContent=w;
+  var lw=latest('weight');
+  document.getElementById('lossN').textContent=lw?(lw.v-START_W).toFixed(1):'0.0';
+}
+
+/* ---------- 오늘 탭 ---------- */
+function renderToday(){
+  document.getElementById('todayDate').textContent=fmtKr(today);
+  var log=logs[today]||{};
+  curCheck=log.checks?Object.assign({},log.checks):{};
+  var box=document.getElementById('checklist'); box.innerHTML='';
+  CHECKS.forEach(function(c){
+    var on=curCheck[c.k];
+    var el=document.createElement('div');
+    el.className='check'+(on?' on':'');
+    el.innerHTML='<div class="box">'+(on?'✓':'')+'</div><div class="t">'+c.t+'</div><div class="e">'+c.e+'</div>';
+    el.onclick=function(){curCheck[c.k]=!curCheck[c.k];el.classList.toggle('on',curCheck[c.k]);
+      el.querySelector('.box').textContent=curCheck[c.k]?'✓':'';updateRing();autoSaveChecks();};
+    box.appendChild(el);
+  });
+  document.getElementById('inW').value=log.weight||'';
+  document.getElementById('inBF').value=log.bodyfat||'';
+  document.getElementById('inSteps').value=log.steps||'';
+  document.getElementById('inMemo').value=log.memo||'';
+  updateRing();
+}
+function updateRing(){
+  var n=CHECKS.filter(function(c){return curCheck[c.k]}).length;
+  var pct=Math.round(n/CHECKS.length*100);
+  document.getElementById('ringPct').textContent=pct+'%';
+  document.getElementById('ringC').style.strokeDashoffset=150.8*(1-pct/100);
+}
+function autoSaveChecks(){
+  var log=logs[today]||{}; log.checks=curCheck; logs[today]=log; saveLogs(logs); renderHeader();
+}
+function saveToday(){
+  var log=logs[today]||{};
+  log.checks=curCheck;
+  var w=document.getElementById('inW').value, bf=document.getElementById('inBF').value;
+  var st=document.getElementById('inSteps').value, m=document.getElementById('inMemo').value;
+  if(w)log.weight=parseFloat(w); else delete log.weight;
+  if(bf)log.bodyfat=parseFloat(bf); else delete log.bodyfat;
+  if(st)log.steps=parseInt(st); else delete log.steps;
+  if(m)log.memo=m; else delete log.memo;
+  logs[today]=log; saveLogs(logs);
+  var s=document.getElementById('savedMsg'); s.classList.add('show'); setTimeout(function(){s.classList.remove('show')},1600);
+  renderHeader(); renderLog();
+}
+
+/* ---------- 플랜 탭 ---------- */
+function renderPlan(){
+  var w=curWeek(), box=document.getElementById('planList'); box.innerHTML='';
+  PLAN.forEach(function(p){
+    var el=document.createElement('div');
+    el.className='wk'+(p.w===w?' cur':'');
+    var phc=p.c===2?'p2':p.c===3?'p3':p.c===4?'p4':'';
+    el.innerHTML='<div class="top"><div class="wn">'+p.w+'주차'+(p.w===w?' ← 현재':'')+'</div>'+
+      '<div class="ph '+phc+'">'+p.ph+'</div></div>'+
+      '<div class="sp">'+p.sp+'</div><div class="fo">'+p.fo+'</div>'+
+      '<div class="tg">목표 '+p.tw.toFixed(1)+'kg · 체지방 '+p.tbf+'%</div>';
+    box.appendChild(el);
+  });
+}
+
+/* ---------- 기록 탭 ---------- */
+function renderLog(){
+  var lw=latest('weight'), lbf=latest('bodyfat');
+  document.getElementById('sW').textContent=lw?lw.v.toFixed(1):'–';
+  var d=document.getElementById('sWd');
+  if(lw){var diff=lw.v-START_W; d.textContent=(diff>0?'+':'')+diff.toFixed(1); d.className='v '+(diff<=0?'down':'');}
+  else d.textContent='–';
+  document.getElementById('sBF').textContent=lbf?lbf.v.toFixed(1)+'%':'–';
+  var days=Object.keys(logs).length;
+  document.getElementById('sDays').textContent=days;
+  document.getElementById('sStreak').textContent=streak();
+  // list
+  var ks=Object.keys(logs).sort().reverse().slice(0,14);
+  var ll=document.getElementById('logList');
+  if(!ks.length){ll.innerHTML='<div class="note">아직 기록이 없습니다.</div>';}
+  else{ll.innerHTML=ks.map(function(k){var l=logs[k];
+    var chips=CHECKS.map(function(c){return '<div class="dot'+(l.checks&&l.checks[c.k]?' on':'')+'"></div>'}).join('');
+    return '<div class="logrow"><div class="d">'+fmtKr(k)+'</div>'+
+      '<div class="w">'+(l.weight!==undefined?l.weight.toFixed(1)+'kg':'–')+'</div>'+
+      '<div class="chips">'+chips+'</div></div>';}).join('');}
+  drawChart(curChart);
+}
+function streak(){var c=0,d=new Date(today);for(;;){var s=todayStr(d);if(logs[s]){c++;d.setDate(d.getDate()-1);}else break;}return c;}
+
+var curChart='w';
+function drawChart(type){
+  curChart=type;
+  document.getElementById('ct-w').classList.toggle('on',type==='w');
+  document.getElementById('ct-bf').classList.toggle('on',type==='bf');
+  var field=type==='w'?'weight':'bodyfat';
+  var ks=Object.keys(logs).filter(function(k){return logs[k][field]!==undefined}).sort();
+  var box=document.getElementById('chartBox'), mini=document.getElementById('chartMini');
+  if(ks.length<1){box.innerHTML=''; mini.textContent='아직 기록이 없어요. 오늘 탭에서 저장해보세요.'; return;}
+  var pts=ks.map(function(k){return {x:k,y:logs[k][field]}});
+  var W=480,H=220,pad=34;
+  var startV=type==='w'?START_W:START_BF, tgtV=type==='w'?TGT_W:TGT_BF;
+  var ys=pts.map(function(p){return p.y}).concat([startV,tgtV]);
+  var mn=Math.min.apply(null,ys)-1, mx=Math.max.apply(null,ys)+1;
+  function X(i){return pts.length<2?W/2:pad+i*(W-pad*2)/(pts.length-1)}
+  function Y(v){return H-pad-(v-mn)/(mx-mn)*(H-pad*2)}
+  var line=pts.map(function(p,i){return (i?'L':'M')+X(i)+' '+Y(p.y)}).join(' ');
+  var area=line+' L'+X(pts.length-1)+' '+(H-pad)+' L'+X(0)+' '+(H-pad)+' Z';
+  var tgtY=Y(tgtV);
+  var dots=pts.map(function(p,i){return '<circle cx="'+X(i)+'" cy="'+Y(p.y)+'" r="3.5" fill="#5b8def"/>'}).join('');
+  var lastV=pts[pts.length-1].y;
+  box.innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'">'+
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6ef0" stop-opacity=".35"/><stop offset="1" stop-color="#3b6ef0" stop-opacity="0"/></linearGradient></defs>'+
+    '<line x1="'+pad+'" y1="'+tgtY+'" x2="'+(W-pad)+'" y2="'+tgtY+'" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="5 4"/>'+
+    '<text x="'+(W-pad)+'" y="'+(tgtY-5)+'" fill="#f472b6" font-size="11" text-anchor="end">목표 '+tgtV+(type==='w'?'kg':'%')+'</text>'+
+    '<path d="'+area+'" fill="url(#g)"/>'+
+    '<path d="'+line+'" fill="none" stroke="#5b8def" stroke-width="2.5" stroke-linejoin="round"/>'+dots+
+    '<text x="'+X(pts.length-1)+'" y="'+(Y(lastV)-9)+'" fill="#e8ecf5" font-size="12" font-weight="700" text-anchor="middle">'+lastV.toFixed(1)+'</text>'+
+    '</svg>';
+  var diff=lastV-startV;
+  mini.textContent='시작 '+startV+(type==='w'?'kg':'%')+' → 현재 '+lastV.toFixed(1)+(type==='w'?'kg':'%')+' ('+(diff>0?'+':'')+diff.toFixed(1)+')';
+}
+
+/* ---------- 공유: 카드 ---------- */
+function renderCard(){
+  var cv=document.getElementById('shareCanvas'), x=cv.getContext('2d');
+  var W=1080,H=1350;
+  var g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#1b2440');g.addColorStop(1,'#0e1320');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // accent bar
+  x.fillStyle='#3b6ef0';x.fillRect(0,0,W,14);
+  var w=curWeek(), p=PLAN[w-1];
+  var lw=latest('weight'), lbf=latest('bodyfat');
+  var curW=lw?lw.v:START_W, curBF=lbf?lbf.v:START_BF;
+  // header
+  x.fillStyle='#93a0bd';x.font='700 34px -apple-system,sans-serif';x.textAlign='left';
+  x.fillText('BODY PROFILE · 16 WEEKS',80,120);
+  x.fillStyle='#fff';x.font='800 120px -apple-system,sans-serif';
+  x.fillText(w+'주차',80,250);
+  x.fillStyle='#5b8def';x.font='800 60px -apple-system,sans-serif';
+  x.fillText(p.ph+'  ·  D-'+ddays(),80,330);
+  // divider
+  x.strokeStyle='#2c3550';x.lineWidth=2;x.beginPath();x.moveTo(80,400);x.lineTo(1000,400);x.stroke();
+  // weight block
+  function block(ty,label,fromV,toV,unit,color){
+    x.fillStyle='#93a0bd';x.font='700 40px -apple-system,sans-serif';x.fillText(label,80,ty);
+    x.fillStyle='#6b7794';x.font='800 66px -apple-system,sans-serif';x.fillText(fromV+unit,80,ty+90);
+    x.fillStyle='#fff';x.font='700 50px -apple-system,sans-serif';x.fillText('→',330,ty+82);
+    x.fillStyle=color;x.font='800 88px -apple-system,sans-serif';x.fillText(toV+unit,430,ty+95);
+    var d=(toV-fromV);
+    x.fillStyle=d<=0?'#34d399':'#fbbf24';x.font='800 46px -apple-system,sans-serif';
+    x.fillText((d>0?'+':'')+d.toFixed(1),760,ty+95);
+  }
+  block(510,'체중',START_W.toFixed(1),curW.toFixed(1),'kg','#5b8def');
+  block(720,'체지방률',START_BF.toFixed(1),curBF.toFixed(1),'%','#f472b6');
+  // progress bar to goal
+  var prog=Math.max(0,Math.min(1,(START_W-curW)/(START_W-TGT_W)));
+  x.fillStyle='#93a0bd';x.font='700 38px -apple-system,sans-serif';
+  x.fillText('목표까지 '+Math.round(prog*100)+'%',80,930);
+  x.fillStyle='#222b42';x.fillRect(80,960,920,40);
+  var pg=x.createLinearGradient(80,0,1000,0);pg.addColorStop(0,'#3b6ef0');pg.addColorStop(1,'#5b8def');
+  x.fillStyle=pg;x.fillRect(80,960,920*prog,40);
+  x.fillStyle='#f472b6';x.font='700 30px -apple-system,sans-serif';x.textAlign='right';
+  x.fillText('목표 '+TGT_W+'kg',1000,948);x.textAlign='left';
+  // today done
+  var log=logs[today]||{}, done=CHECKS.filter(function(c){return log.checks&&log.checks[c.k]}).length;
+  x.fillStyle='#e8ecf5';x.font='800 52px -apple-system,sans-serif';
+  x.fillText('오늘 체크 '+done+'/'+CHECKS.length+' 완료 ✅',80,1120);
+  // date + streak
+  x.fillStyle='#93a0bd';x.font='600 40px -apple-system,sans-serif';
+  x.fillText(fmtKr(today)+'  ·  연속 '+streak()+'일  ·  기록 '+Object.keys(logs).length+'일',80,1190);
+  // footer tag
+  x.fillStyle='#3b6ef0';x.font='800 42px -apple-system,sans-serif';
+  x.fillText('#바디프로필 #16주챌린지',80,1290);
+}
+function downloadCard(){
+  renderCard();
+  var cv=document.getElementById('shareCanvas');
+  cv.toBlob(function(b){
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='바디프로필_'+curWeek()+'주차_'+today+'.png';a.click();
+  });
+}
+
+/* ---------- 공유: 캡션 ---------- */
+var curCap='insta';
+function makeCaption(type){
+  curCap=type;
+  document.getElementById('cp-insta').classList.toggle('on',type==='insta');
+  document.getElementById('cp-blog').classList.toggle('on',type==='blog');
+  var w=curWeek(), p=PLAN[w-1];
+  var lw=latest('weight'), lbf=latest('bodyfat');
+  var curW=lw?lw.v.toFixed(1):START_W.toFixed(1), curBF=lbf?lbf.v.toFixed(1):START_BF.toFixed(1);
+  var dW=(parseFloat(curW)-START_W).toFixed(1);
+  var log=logs[today]||{}, done=CHECKS.filter(function(c){return log.checks&&log.checks[c.k]}).length;
+  var t;
+  if(type==='insta'){
+    t='🔥 바디프로필 D-'+ddays()+' | '+w+'주차 ('+p.ph+')\n\n'+
+      '⚖️ 체중 '+START_W.toFixed(1)+' → '+curW+'kg ('+(dW>0?'+':'')+dW+'kg)\n'+
+      '📉 체지방 '+START_BF.toFixed(1)+' → '+curBF+'%\n'+
+      '✅ 오늘 체크 '+done+'/'+CHECKS.length+' · 연속 '+streak()+'일\n\n'+
+      '이번 주 포커스: '+p.fo+'\n\n'+
+      '#바디프로필 #바디프로필준비 #다이어트 #16주챌린지 #운동기록 #오운완 #체지방감량 #헬스타그램 #눈바디';
+  }else{
+    t='[바디프로필 '+w+'주차 기록] '+p.ph+' · 촬영 D-'+ddays()+'\n\n'+
+      '안녕하세요. 오늘은 16주 바디프로필 프로젝트 '+w+'주차 기록입니다.\n\n'+
+      '■ 현재 변화\n'+
+      '- 체중: '+START_W.toFixed(1)+'kg → '+curW+'kg ('+(dW>0?'+':'')+dW+'kg)\n'+
+      '- 체지방률: '+START_BF.toFixed(1)+'% → '+curBF+'%\n'+
+      '- 목표: '+TGT_W.toFixed(1)+'kg / '+TGT_BF+'% (비키니·복근 컨셉)\n\n'+
+      '■ 이번 주 ('+p.sp+')\n'+p.fo+'\n\n'+
+      '■ 식단\n하루 1,450~1,550kcal, 단백질 110~120g 유지. 운동 전후로 탄수를 배치하고 저녁은 채소+단백질 위주로 가볍게.\n\n'+
+      '오늘 체크리스트는 '+done+'/'+CHECKS.length+' 완료했고, '+streak()+'일 연속 기록 중입니다. 다음 주도 이어서 올리겠습니다. 🙌';
+  }
+  document.getElementById('capText').textContent=t;
+}
+function copyCap(){
+  var t=document.getElementById('capText').textContent;
+  navigator.clipboard.writeText(t).then(function(){
+    var m=document.getElementById('copyMsg');m.classList.add('show');setTimeout(function(){m.classList.remove('show')},1600);
+  }).catch(function(){
+    var r=document.createRange();r.selectNode(document.getElementById('capText'));
+    window.getSelection().removeAllRanges();window.getSelection().addRange(r);
+    try{document.execCommand('copy');alert('복사됨')}catch(e){alert('길게 눌러 복사하세요')}
+  });
+}
+
+/* ---------- 백업 ---------- */
+function exportData(){
+  var data={start:startDate,logs:logs};
+  var b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='바디프로필_백업_'+today+'.json';a.click();
+}
+function importData(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){try{var d=JSON.parse(r.result);
+    if(d.logs){logs=d.logs;saveLogs(logs);}
+    if(d.start){startDate=d.start;localStorage.setItem(LS_START,d.start);}
+    alert('불러오기 완료!');renderAll();
+  }catch(e){alert('파일을 읽을 수 없습니다.')}};
+  r.readAsText(f);
+}
+
+/* ---------- 탭 전환 ---------- */
+function go(tab){
+  ['today','plan','log','share'].forEach(function(t){
+    document.getElementById('tab-'+t).classList.toggle('hide',t!==tab);
+    document.getElementById('n-'+t).classList.toggle('on',t===tab);
+  });
+  window.scrollTo(0,0);
+  if(tab==='log')renderLog();
+  if(tab==='share'){renderCard();makeCaption(curCap);}
+  if(tab==='plan')renderPlan();
+}
+
+function renderAll(){renderHeader();renderToday();renderPlan();renderLog();}
+renderAll();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;var b=document.getElementById('installBanner');if(b)b.style.display='flex';});
+function doInstall(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;var b=document.getElementById('installBanner');if(b)b.style.display='none';});}}
+window.addEventListener('appinstalled',function(){var b=document.getElementById('installBanner');if(b)b.style.display='none';});
+(function(){var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);var standalone=('standalone' in navigator)&&navigator.standalone;if(isIOS&&!standalone){var t=document.getElementById('iosHint');if(t)t.style.display='block';}})();
+</script>
+</body>
+</html>
